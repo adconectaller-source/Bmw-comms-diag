@@ -1,0 +1,36 @@
+# lessons.yaml — Registro de lecciones aprendidas
+#
+# REGLAS DE GATING (estrictas, ver AGENT_PROMPT.md §6):
+#  1. Solo se proponen entradas tras cerrar completamente un diagnostico (caso closed_solved).
+#  2. Toda entrada se propone para aprobacion EXPLICITA del tecnico antes de añadirse.
+#  3. El copiloto LEE este registro antes de elaborar cualquier respuesta tecnica.
+#  4. No reescribir entradas pasadas; solo añadir.
+#
+# Convencion de id: "BMW-LECCION-NNN"
+
+meta:
+  format_version: 1
+  gating: "approved_only"
+
+lessons:
+  - id: "BMW-LECCION-001"
+    fecha: "2026-05-19"
+    dominio: "cableado / camara HSD-LVDS"
+    chasis: ["F10"]
+    motor: []
+    hallazgo: "Cable HSD LVDS de camara (camara<->TRSVC) NO admite soldadura ni empalme manual."
+    correcto: "Crea stub de impedancia en par 100 ohm, rompe trenzado y apantallamiento 360 grados, produce tinte azul/magenta. Solucion fiable: cable OEM completo con crimpado HSD Rosenberger."
+    regla: "Ante fallo de imagen (tinte, nieve, intermitencia) en camara con HSD intervenido, sustituir cable OEM antes que reparar."
+    confianza: high
+    aprobada_por_tecnico: true
+
+  - id: "BMW-LECCION-002"
+    fecha: "2026-05-19"
+    dominio: "inmovilizador / CAS"
+    chasis: []
+    motor: []
+    hallazgo: "CAS3+ puede corromperse internamente por apagado anormal con columna de direccion desbloqueada."
+    correcto: "Patron: KL30 activo, KL15 no liberado, sin DTCs de comunicacion relevantes. Hipotesis primaria: corrupcion interna de CAS. Post-reflash, la sincronizacion CAS<->DME (EWS alignment) es paso obligatorio, no reactivo — el motor cranea sin arrancar hasta completarla."
+    regla: "EWS desync bloquea el arranque durante el crankeo pero permite liberar KL15 y el autotest del cuadro; no es causa de bloqueo de KL15. Tras reflash de CAS, alinear CAS-DME siempre."
+    confianza: high
+    aprobada_por_tecnico: true

@@ -1,0 +1,247 @@
+# dtc_catalog.yaml (EXTRACTO DE MUESTRA)
+# Cada entrada valida contra schema/dtc.schema.json
+# CLAVE: un DTC es especifico de modulo (y a veces de motor). La misma raiz hex
+# puede aparecer varias veces con 'module'/'engine' distintos.
+# 'source_tier: practitioner' => el copiloto debe marcarlo como no validado.
+
+# =========================================================================
+# MOTOR — VANOS (doble VANOS por presion de aceite)
+# =========================================================================
+- code_hex: "2A82"
+  module: DME
+  engine: [M54, N52, N53, N54, N55]
+  chassis: []
+  meaning: "VANOS de admision atascado mecanicamente (stiff/jammed)"
+  symptom: "Perdida de par a bajas, ralenti aspero, posible CEL intermitente"
+  root_causes:
+    - "Solenoide VANOS de admision sucio/obstruido (gunked, ~50-80k millas)"
+    - "Sensor de eje excentrico (Valvetronic) contaminado por aceite (puede inducir codigo de admision)"
+    - "Distribucion mecanica: cadena/tensor (si solenoides ya limpios)"
+  verification: "Intercambiar solenoides admision<->escape y reescanear: si el codigo migra a 2A87, el solenoide esta mal."
+  fix: "Limpiar/sustituir solenoide; SIEMPRE borrar adaptaciones VANOS + road test."
+  related_codes: ["2A87", "2A98", "2A99", "2A9A", "2A9B"]
+  confidence: high
+  source_tier: practitioner
+  sources:
+    - "Autologic — BMW VANOS System Fault Testing"
+    - "Pelican Parts E90 VANOS Solenoid Replacement"
+  validated_against_ista: false
+  notes: "Truco de swap de solenoides muy fiable en campo. Confirmar significado exacto en ISTA para el motor concreto."
+
+- code_hex: "2A87"
+  module: DME
+  engine: [M54, N52, N53, N54, N55]
+  meaning: "VANOS de escape atascado mecanicamente"
+  verification: "Swap admision<->escape: si migra a 2A82, solenoide defectuoso."
+  fix: "Limpiar/sustituir solenoide de escape; borrar adaptaciones VANOS."
+  related_codes: ["2A82", "2A99"]
+  confidence: high
+  source_tier: practitioner
+  sources: ["Autologic", "BimmerFest 2A82/2A99 thread"]
+  validated_against_ista: false
+
+- code_hex: "2A98"
+  p_code: "P0016"
+  module: DME
+  engine: [M54, N52, N53, N54, N55]
+  meaning: "Correlacion cigueñal-arbol de admision fuera de rango de referencia"
+  related_codes: ["2A82", "2A9A"]
+  confidence: high
+  source_tier: practitioner
+  sources: ["Autologic", "Pelican Parts"]
+  validated_against_ista: false
+
+- code_hex: "2A99"
+  p_code: "P0017"
+  module: DME
+  engine: [M54, N52, N53, N54, N55]
+  meaning: "Correlacion cigueñal-arbol de escape fuera de rango de referencia"
+  notes: "OJO: en motores N43/N53 con problema de sensor NOx, 2A99 puede referirse al sensor de cigueñal como consecuencia. Desambiguar por contexto."
+  confidence: med
+  source_tier: practitioner
+  sources: ["Autologic", "Bimmerprofs N43/N53"]
+  validated_against_ista: false
+
+# =========================================================================
+# MOTOR — Valvetronic (motor servo del eje excentrico)
+# =========================================================================
+- code_hex: "2A37"
+  module: DME
+  engine: [N51, N52, N52K, N52T]
+  chassis: [E60, E61, E70, E82, E83, E85, E86, E88, E89, E90, E91, E92, E93, F10, F25]
+  meaning: "Valvetronic, sensor de eje excentrico, plausibilidad"
+  symptom: "Ralenti aspero o arranque imposible (crank no start); CEL"
+  root_causes:
+    - "Contaminacion por aceite en el conector del sensor VVT (X60253), centro de la tapa de balancines"
+    - "Aceite en el conector del arnes de la DME"
+  verification: "Desconectar conector X60253 e inspeccionar contaminacion por aceite (paso 2 de SIB)."
+  fix: "Limpiar/secar conectores; sustituir junta del sensor VVT si fuga."
+  related_codes: ["2A47", "134E08"]
+  confidence: high
+  source_tier: bmw_sib_tis
+  sources: ["BMW SIB B11 06 16 (SI B11 06 16)"]
+  validated_against_ista: true
+
+- code_hex: "2A47"
+  module: DME
+  engine: [N51, N52, N52K, N52T]
+  meaning: "Valvetronic, eje excentrico, plausibilidad de señal"
+  related_codes: ["2A37", "134E08"]
+  confidence: high
+  source_tier: bmw_sib_tis
+  sources: ["BMW SIB B11 06 16"]
+  validated_against_ista: true
+
+- code_hex: "134E08"
+  module: DME
+  engine: [N51, N52, N52K, N52T]
+  chassis: [F10, F25]
+  meaning: "Eje excentrico, plausibilidad (solo F10/F25)"
+  related_codes: ["2A37", "2A47"]
+  confidence: high
+  source_tier: bmw_sib_tis
+  sources: ["BMW SIB B11 06 16"]
+  validated_against_ista: true
+
+# =========================================================================
+# MOTOR — NOx / combustion pobre (N43/N53, MSD80)
+# =========================================================================
+- code_hex: "30EA"
+  module: DME
+  engine: [N43, N53]
+  meaning: "Catalizador NOx sulfatado (envenenamiento por azufre por encima del limite)"
+  symptom: "Mayor consumo, funcionamiento solo en modo Homogeneo (pierde Homogeneo-pobre y Carga estratificada), no rehace adaptaciones"
+  root_causes:
+    - "Perfil de conduccion: no alcanza >110 km/h periodicos para desulfatar"
+    - "Sensor NOx con respuesta degradada (sin error propio)"
+    - "Sensor NOx dañado / sensor de temperatura de escape dañado"
+  verification: "Comprobar lectura del sensor NOx (ppm) en INPA; offset en overrun; estado de modos de combustion."
+  fix: "Forzar desulfatacion; si sensor degradado, sustituir y BORRAR adaptaciones/offsets de largo plazo (Lambda y NOx) con ISTA-D."
+  related_codes: ["30E9", "30D6", "30DE"]
+  confidence: high
+  source_tier: practitioner
+  sources: ["Bimmerprofs (multiple)", "bimmerforums N43 thread"]
+  validated_against_ista: false
+  notes: "Regla critica: tras sustituir el sensor NOx hay que borrar adaptaciones o el MSD80 vuelve a registrar 30EA/30E9."
+
+- code_hex: "30E9"
+  module: DME
+  engine: [N43, N53]
+  meaning: "Envejecimiento del catalizador NOx"
+  root_causes: ["Aparece tras 30EA si la desulfatacion sigue fallando", "Cat NOx realmente degradado"]
+  related_codes: ["30EA"]
+  confidence: med
+  source_tier: practitioner
+  sources: ["Bimmerprofs"]
+  validated_against_ista: false
+
+# =========================================================================
+# CHASIS / ABS-DSC — E46 (Bosch MK60)
+# =========================================================================
+- code_hex: "5E1F"
+  code_dec: 24095
+  module: DSC
+  chassis: [E46]
+  meaning: "PT-CAN: numero de chasis erroneo / ECU no inicializado"
+  symptom: "Luz DSC + freno tras swap de cuadro o modulo"
+  root_causes: ["VIN no coincide en el modulo tras sustitucion"]
+  verification: "Comparar VIN del modulo con el del vehiculo."
+  fix: "Escribir VIN / inicializar; calibrar sensores con INPA."
+  confidence: high
+  source_tier: practitioner
+  sources: ["e46fanatics — cluster swap DSC fault"]
+  validated_against_ista: false
+
+- code_hex: "5E43"
+  code_dec: 24131
+  module: DSC
+  chassis: [E46]
+  meaning: "Sensor de angulo de direccion (LWS), fallo interno"
+  fix: "Sustituir LWS / calibrar."
+  related_codes: ["5EBA"]
+  confidence: med
+  source_tier: practitioner
+  sources: ["e46fanatics"]
+  validated_against_ista: false
+
+# =========================================================================
+# E46 — EWS/DME alignment
+# =========================================================================
+- code_hex: "00D1"
+  code_dec: 209
+  module: DME
+  chassis: [E46]
+  meaning: "EWS/DME alignment (desincronia o bug de SW del EWS)"
+  symptom: "SES/EML/DSC simultaneos; arranque irregular"
+  root_causes:
+    - "EWS 3D con SW v05 (bug conocido)"
+    - "Desincronia EWS<->DME"
+  fix: "Actualizar EWS a SW v06 y codificar (DIS v16+) / re-alinear EWS-DME. Verificar bateria/alternador primero."
+  confidence: med
+  source_tier: practitioner
+  sources: ["e46fanatics — DSC/SES/EML thread"]
+  validated_against_ista: false
+  notes: "El p/n de EWS citado en foro (61 35 4 101 593) NO se incluye como dato de pieza verificado; confirmar en RealOEM por VIN."
+
+# =========================================================================
+# CHASIS — Actuador de transfer xDrive (VTG/ATC)
+# =========================================================================
+- code_hex: "_VTG_ACTUATOR"
+  module: VTG
+  chassis: [E70, E71, E83, E90, E91, E92, F15, F16, F25, F26]
+  meaning: "Fallo de actuador de caja de transferencia (servomotor VTG/ATC) — placeholder, sustituir por hex real de ISTA"
+  symptom: "Luces 4x4 + ABS + DSC + freno simultaneas, 'Drivetrain malfunction', clic rapido bajo asiento conductor al apagar motor"
+  root_causes:
+    - "Desgaste de engranaje sin-fin/dentado del actuador (a veces plastico)"
+    - "OJO antes de tocar la caja: neumaticos desparejados (circunferencia de rodadura)"
+    - "Calibracion por software (la correccion prescrita por BMW es reprogramar)"
+    - "Sensor de velocidad de rueda implausible"
+  verification: "Confirmar emparejamiento/circunferencia de neumaticos; escanear DSC + VTG; clic al apagar confirma engranaje."
+  fix: "Reparar solo el actuador (kit) sin abrir caja, si el dentado es la causa."
+  related_codes: []
+  confidence: high
+  source_tier: bmw_sib_tis
+  sources: ["BMW SIB 27 10 725 (Repairing servomotor VTG)", "Highline Motorsports", "FCP Euro"]
+  validated_against_ista: false
+  notes: "Hex de DTC pendiente de capturar en ISTA. Cajas: ATC300 (E60/E90 family), ATC400/450, ATC700 (E70/E71 auto 6vel). Kit p/n 27 10 2 413 711 citado en SIB/NHTSA — confirmar por VIN antes de pedir."
+
+# =========================================================================
+# CARROCERIA — Estera de ocupacion de asiento (airbag pasajero)
+# =========================================================================
+- code_hex: "93C3"
+  module: ACSM
+  chassis: [E81, E82, E87, E88, E90, E91, E92, E93, E60, E61, E63, E64, E65, E66, E70, E71, E83, E85, E86, E89]
+  meaning: "Detector de ocupacion de asiento (estera) — fallo"
+  symptom: "Testigo de airbag encendido"
+  root_causes: ["Estera de presion del asiento del pasajero degradada", "Asiento deportivo sin estera"]
+  verification: "Diagnostico completo: confirmar que el fallo es de la estera y no de tensores/circuito de disparo/firing."
+  fix: "Sustituir estera. Emulador plug-and-play solo para reparacion legitima."
+  related_codes: ["93C1", "93C2"]
+  confidence: high
+  source_tier: practitioner
+  sources: ["airbagdoc", "germanaudiotech"]
+  validated_against_ista: false
+  notes: "SEGURIDAD: nunca silla infantil en el asiento del pasajero con emulador de estera. En F-chasis los codigos equivalentes son 930A1A/930A1B/930A1C."
+
+# =========================================================================
+# F-SERIES — ABS/DSC bomba (F30 family)
+# =========================================================================
+- code_hex: "5DF0"
+  module: DSC
+  chassis: [F20, F21, F30, F31, F34, F32, F33, F36]
+  meaning: "Unidad hidraulica: motor de bomba"
+  related_codes: ["5DF1"]
+  confidence: med
+  source_tier: practitioner
+  sources: ["autoscope F30 valvetronic/ABS article"]
+  validated_against_ista: false
+
+- code_hex: "5DF1"
+  module: DSC
+  chassis: [F20, F21, F30, F31, F34, F32, F33, F36]
+  meaning: "Unidad hidraulica: conector del motor de bomba defectuoso"
+  related_codes: ["5DF0"]
+  confidence: med
+  source_tier: practitioner
+  sources: ["autoscope"]
+  validated_against_ista: false

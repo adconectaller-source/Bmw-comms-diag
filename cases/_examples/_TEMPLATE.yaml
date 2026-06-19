@@ -1,0 +1,62 @@
+# cases/<CHASIS>/<case_id>.yaml — Plantilla de caso de diagnostico
+# Valida contra schema/case.schema.json
+# Copiar y rellenar. Solo los casos 'closed_solved' pueden proponer lecciones.
+
+case_id: "BMW-XXXX-YYYY-0000"     # BMW-<CHASIS>-<ANIO>-<NNNN>
+chassis: "F30"
+model: ""
+engine: ""
+production_range: ""              # MM/AAAA..MM/AAAA
+vin_short: ""                     # ultimos 7 (no VIN completo)
+ilevel_as_found: ""
+status: "open"                    # open | in_progress | closed_solved | closed_unsolved
+
+symptom:
+  customer_complaint: ""
+  observed: ""
+  intermittent: false
+  conditions: ""
+
+dtcs:
+  - code_hex: ""
+    code_dec: null
+    module: ""
+    description: ""
+    fehlerart: ""
+    state: "gespeichert"          # aktiv | gespeichert | info
+    freeze_frame:
+      km: null
+      v_term30: null
+      coolant_c: null
+      rpm: null
+
+network_context:
+  bus: ""
+  related_modules: []
+
+measurements:
+  - what: ""
+    value: ""
+    expected: ""
+    verdict: "inconclusive"       # ok | out_of_range | inconclusive
+
+diagnosis_steps: []
+
+root_cause: ""
+
+resolution:
+  parts:
+    - pn: ""                      # solo si verificado
+      desc: ""
+  coding_changes:
+    tool: "none"                  # NCS Expert | WinKFP | E-Sys | ISTA | Autel | Launch | other
+    type: "none"                  # FDL-coding | VO-coding | programming | adaptation-reset | registration | none
+    ecus: []
+    notes: ""
+  labor_notes: ""
+
+verification: ""                  # con valores medidos
+references: []
+lessons_learned: ""
+tags: []
+confidence: "med"                 # high | med | low

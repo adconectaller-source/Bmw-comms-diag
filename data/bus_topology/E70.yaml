@@ -1,0 +1,35 @@
+chassis: "E70"
+also_applies: ["E71"]
+generation: "E"
+source_tier: "bmw_st_sbt"
+
+buses:
+  - name: "F-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire"
+    terminators: ["1 en SZL (columna direccion)", "1 en DSC"]
+  - name: "FlexRay"
+    rate: "10 Mbit/s/canal"
+    medium: "estrella + 2-wire twisted"
+    terminators: ["1 en cada uno de los 4 satelites de amortiguador (VDM) — SOLO con opcion 2VA Adaptive Drive"]
+    notes: "E70 = primer uso mundial de FlexRay en produccion (finales 2006). No medible con IMIB ni 100% por resistencia."
+  - name: "PT-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire twisted + WUP"
+    terminators: ["1 en DSC", "1 en EMF (freno electromecanico)"]
+  - name: "D-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire"
+    terminators: ["extremos de linea, uno en/cerca del OBD"]
+    notes: "E70 primer BMW con D-CAN (requisito US MY2008)."
+  - name: "MOST"
+    rate: "22.5 Mbit/s"
+    medium: "anillo fibra optica"
+    terminators: ["anillo optico"]
+
+gateway: "ZGM"
+obd:
+  dcan_pins: [6, 14]
+
+notes: "Actuador de transfer (ATC700 con auto 6vel) = fallo xDrive clasico."
+verify: "FlexRay solo presente con 2VA Adaptive Drive. Confirmar por VIN."

@@ -1,0 +1,39 @@
+chassis: "E60"
+also_applies: ["E61", "E63", "E64"]
+generation: "E"
+source_tier: "bmw_st_sbt"
+
+buses:
+  - name: "F-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire"
+    terminators:
+      - "sin Active Steering: 1 en DSC + 1 en DSC sensor 2 (bajo asiento pasajero)"
+      - "con Active Steering: 1 en sensor angulo acumulado (caja direccion) + 1 en sensor DSC"
+  - name: "PT-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire twisted + WUP"
+    terminators:
+      - "1 en DSC"
+      - "1 en SGM (hasta 09/2005); desde 09/2005 pasa a KGM (body gateway)"
+  - name: "K-CAN"
+    rate: "100 kbit/s"
+    medium: "2-wire"
+    terminators: ["2x120 ohm en unidades de control basicas"]
+  - name: "MOST"
+    rate: "22.5 Mbit/s"
+    medium: "anillo fibra optica"
+    terminators: ["anillo optico (no resistivo)"]
+  - name: "byteflight"
+    rate: "10 Mbit/s"
+    medium: "estrella, fibra optica"
+    terminators: ["optico"]
+    notes: "Solo E-series tempranos con SIM."
+
+gateway: "SGM (hasta 09/2005) -> ZGM/KGM (desde 09/2005)"
+obd:
+  k_line_pin: 7
+  dcan_pins: [6, 14]
+
+notes: "MPM (Micro Power Module) gestiona alimentacion; su funcion se integra en KGM desde ~09/2005 (causa habitual de iDrive muerto). Energy/mileage en SGM/ZGM."
+verify: "Confirmar fecha 09/2005 (SGM->KGM) por VIN."

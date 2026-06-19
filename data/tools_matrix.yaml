@@ -1,0 +1,84 @@
+# tools_matrix.yaml — Capacidades de herramientas BMW (ingenieria + taller)
+# Fuente: pasadas 1-2 (BimmerCode FAQ, Autel/OBDII365, bimmerfest, etc.). practitioner.
+# Uso: el copiloto recomienda la herramienta correcta por plataforma y operacion.
+
+meta:
+  source_tier: practitioner
+  rule: "Para sustitucion de modulo con flasheo y para update de I-Level, herramientas OEM (ISTA+/E-Sys/ISTA-P con ICOM/ENET). Aftermarket: fuerte en diagnostico, coding ligero, adaptaciones y llaves."
+
+# ---- Herramientas de ingenieria / OEM ----
+engineering:
+  - tool: "NCS Expert"
+    platform: [E-series]
+    capabilities: ["FDL-coding (FSW/PSW)", "VO/ZCS coding", "FA_WRITE", "default coding"]
+    needs: ["SP-Daten (v74 final)", "perfil con manipulacion (Revtor/NCS Dummy)", "K+DCAN o ICOM"]
+    cannot: ["Flasheo (eso es WinKFP)"]
+  - tool: "WinKFP"
+    platform: [E-series]
+    capabilities: ["Flasheo/programacion (ZUSB)", "recuperacion de modulos (develop mode)", "FRM3 recovery"]
+    needs: ["SP-Daten", "tension estable >=13.5 V", "ICOM recomendado"]
+    cannot: ["Coding de parametros (eso es NCS Expert)"]
+  - tool: "INPA / Tool32 / EDIABAS"
+    platform: [E-series, F-series]
+    capabilities: ["Diagnostico scriptado", "jobs SGBD sueltos (UDS/KWP directos)", "lecturas/escrituras avanzadas"]
+    needs: ["BMW Standard Tools", "K+DCAN/ENET/ICOM"]
+  - tool: "E-Sys"
+    platform: [F-series, E-series tardio]
+    capabilities: ["FDL-coding", "VO-coding", "FA editing/retrofits", "TAL programming/flash", "I-Level update"]
+    needs: ["PSdZData (full=flash, lite=coding)", "Launcher/TokenMaster para FDL (token/PIN)", "ENET/ICOM"]
+    notes: "Launcher solo para FDL; flashear con E-Sys directo."
+  - tool: "ISTA+ (ISTA-D)"
+    platform: [E-series, F-series, G-series]
+    capabilities: ["Diagnostico guiado", "test plans (ABL)", "funciones de servicio", "activacion de actuadores", "VO-type coding", "programacion guiada F/G"]
+    needs: ["ICOM/ENET", "fuente >=70 A para programar"]
+    cannot: ["FDL coding (eso es E-Sys)"]
+  - tool: "ISTA-P"
+    platform: [E-series, F-series]
+    capabilities: ["Programacion/coding de todos los modelos (sucesor de SSS Progman)"]
+    notes: "Programacion E-series sigue aqui; F/G migro a ISTA+/E-Sys."
+
+# ---- Herramientas de taller / aftermarket ----
+aftermarket:
+  - tool: "BimmerCode"
+    diagnosis: "via app"
+    coding: "VO-type + Expert (toggles tipo FDL) con backup/restore"
+    programming: "No"
+    key: "No"
+    notes: "Detecta defecto de sector de arranque FRM y I-Level critico NBT-EVO y bloquea coding peligroso. Necesita OBDLink MX+/CX o ENET Wi-Fi."
+  - tool: "BimmerLink"
+    diagnosis: "Completo (codigos, live data, adaptaciones, servicio, registro de bateria)"
+    coding: "No"
+    programming: "No"
+    key: "No"
+  - tool: "Autel MaxiSys (MS909/Ultra) + JVCI+"
+    diagnosis: "Completo"
+    coding: "VO/immobilizer-type + EEPROM repair (no FDL nativo de E-Sys)"
+    programming: "Function-specific nativo + J2534 pass-thru/DoIP para correr ISTA/E-Sys OEM"
+    key: "CAS2/3/4, FEM/BDC"
+    notes: "DoIP explicito BMW E/F/G. Flasheo F completo mejor via OEM por pass-thru."
+  - tool: "Autel IM608 (PRO II) + XP400/G-Box"
+    diagnosis: "Completo"
+    coding: "immobilizer + VO/FA read"
+    programming: "EEPROM/ISN bench + calibracion online (suscripcion)"
+    key: "EWS3/4, CAS1-4, FEM/BDC, AKL"
+    notes: "G-Box lee ISN DME/DDE bench/boot. NO usar Smart mode en FEM/BDC (puede brickear)."
+  - tool: "Autohex II"
+    diagnosis: "Completo"
+    coding: "Si"
+    programming: "Si"
+    key: "EWS/CAS/FEM/BDC, AKL"
+    notes: "Lee/escribe ISN CAS1-4/FEM/BDC, DME/DDE; reset ISN 8HP EGS."
+  - tool: "VVDI2 / Key Tool Plus (Xhorse)"
+    key: "CAS1-4, FEM/BDC (VVDI2 necesita SV86-3 + auth)"
+    notes: "OBD + bench; lectura ISN."
+  - tool: "CGDI BMW"
+    coding: "FEM coding backup/restore"
+    key: "CAS3+/CAS4/FEM/BDC"
+  - tool: "Yanhua Mini ACDP"
+    programming: "Bench, sin soldar (module-based)"
+    key: "CAS1-4, FEM/BDC, DME ISN, EGS"
+  - tool: "Launch X431 / Foxwell NT530"
+    diagnosis: "Completo (full-system, service functions)"
+    coding: "Algun coding / funciones especiales BMW"
+    programming: "Limitado"
+    notes: "Foxwell NT530 puede codificar inyectores (menu). Buen valor."

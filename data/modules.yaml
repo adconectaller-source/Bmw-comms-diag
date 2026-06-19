@@ -1,0 +1,263 @@
+# modules.yaml — Modulos de control canonicos (E46 -> F-series)
+# Fuente: pasadas 1-3. Nivel de fuente mixto; los detalles bus/ubicacion de BMW
+# ST/SBT son autoridad, el resto practitioner. Confirmar por VIN en RealOEM/SVT.
+#
+# Cada entrada:
+#   key:        nombre canonico corto (el que usa el copiloto y el catalogo DTC)
+#   names:      alias/expansiones (ES/EN/DE) para resolver lo que escriba el tecnico
+#   role:       funcion
+#   bus:        buses a los que se conecta
+#   chassis:    chasis donde aparece
+#   location:   ubicacion fisica
+#   sgbd_cafd:  nombre SGBD (E) / familia CAFD (F) si se conoce
+#   notes:      matices
+
+meta:
+  scope: "E46..F-series (G-series fuera de alcance fase 1)"
+  source_tiers: ["bmw_st_sbt", "practitioner"]
+  verify: "Confirmar bus/ubicacion/SGBD por VIN concreto (RealOEM + SVT/FA)."
+
+modules:
+
+  # ---------------- GATEWAYS / ACCESO ----------------
+  - key: SGM
+    names: ["Safety & Gateway Module", "SIM+ZGM combinado"]
+    role: "Gateway entre PT-CAN, K-CAN y byteflight; interfaz de diagnostico"
+    bus: [PT-CAN, K-CAN, byteflight]
+    chassis: [E65, E66, E60, E61, E63, E64]
+    location: "Varia por chasis"
+    notes: "E60-family hasta ~09/2005. Despues sustituido por ZGM/KGM."
+    source_tier: practitioner
+
+  - key: ZGM
+    names: ["Zentrales Gateway Modul", "central gateway", "KGM (body gateway)"]
+    role: "Interfaz central de todos los buses; guarda VIN para reconocimiento Ethernet"
+    bus: [K-CAN, K-CAN2, PT-CAN, PT-CAN2, FlexRay, MOST, D-CAN, Ethernet]
+    chassis: [E60, E61, E63, E64, E65, E66, F01, F02, F06, F07, F10, F11, F12, F13]
+    location: "Discreto en F01/F02/F06-F13; en FEM/BDC va integrado dentro"
+    notes: "Toma Master VIN de CAS en cada SwitchToPower. En E60 desde 09/2005 absorbe gestion de alimentacion (MPM->KGM)."
+    source_tier: bmw_st_sbt
+
+  - key: JBE
+    names: ["Junction Box Electronics", "JBBF", "caja de fusibles/rele inteligente"]
+    role: "Caja de empalmes de carroceria con PDC y funciones fusible/rele; reles biestables"
+    bus: [K-CAN, K-CAN2]
+    chassis: [E81, E82, E87, E88, E90, E91, E92, E93, F01, F02]
+    location: "Habitaculo, zona caja de fusibles"
+    notes: "Falla biestable registra 'vehiculo no entra en reposo'."
+    source_tier: bmw_st_sbt
+
+  - key: CAS
+    names: ["Car Access System", "CAS1", "CAS2", "CAS3", "CAS3+", "CAS4", "CAS4+"]
+    role: "Acceso/inmovilizador; control de bornes KL15; VIN Master en coches pre-FEM"
+    bus: [K-CAN, PT-CAN]
+    chassis: [E46, E53, E60, E61, E70, E81, E82, E87, E88, E90, E91, E92, E93, E83, F01, F02, F10, F11, F25, F26, F06, F12, F13]
+    location: "Bajo columna de direccion / tablero lado conductor"
+    notes: "CAS1 ~2000-03 (E65/E46 temprano), CAS2, CAS3/3+ (E8x/E9x/E60/E70 ~2006-12, llave ID46/Hitag2), CAS4/4+ (F-series 2009+, ID49/Hitag-Pro)."
+    source_tier: bmw_st_sbt
+
+  - key: FEM
+    names: ["Front Electronic Module"]
+    role: "Integra CAS + FRM + JBE + ZGM; maestro de inmovilizador"
+    bus: [K-CAN, K-CAN2, PT-CAN, FlexRay, Ethernet]
+    chassis: [F20, F21, F22, F23, F30, F31, F34, F32, F33, F36, F25, F26]
+    location: "A-pillar del habitaculo lado pasajero (footwell)"
+    notes: "La mayoria de fallos FEM son por agua. ZGM va integrado dentro como UC independiente."
+    source_tier: bmw_st_sbt
+
+  - key: BDC
+    names: ["Body Domain Controller"]
+    role: "Equivalente avanzado del FEM; integra ademas funciones del REM"
+    bus: [K-CAN2, PT-CAN, FlexRay, Ethernet]
+    chassis: [F15, F16, F45, F46, F48, F39]
+    location: "A-pillar/footwell lado pasajero"
+    notes: "Mismos modos de fallo que FEM. Lectura: 'Read ECU' (no 'Read SVT') en E-Sys."
+    source_tier: bmw_st_sbt
+
+  # ---------------- POWERTRAIN ----------------
+  - key: DME
+    names: ["Digital Motor Electronics", "ECU motor gasolina", "MSV80", "MSD80", "MSD81", "MEVD17"]
+    role: "Gestion de motor gasolina"
+    bus: [PT-CAN, PT-CAN2]
+    chassis: [E46, E60, E90, E70, F10, F30, F20, F25, F15]
+    location: "Vano motor"
+    notes: "Familia varia por motor (M54/N4x/N5x/N20/B48...)."
+    source_tier: bmw_st_sbt
+
+  - key: DDE
+    names: ["Digital Diesel Electronics", "ECU motor diesel", "EDC17"]
+    role: "Gestion de motor diesel"
+    bus: [PT-CAN, PT-CAN2]
+    chassis: [E46, E60, E90, E70, F10, F30, F25, F15]
+    location: "Vano motor"
+    source_tier: bmw_st_sbt
+
+  - key: EGS
+    names: ["Elektronische Getriebesteuerung", "GS", "control de cambio", "mecatronica"]
+    role: "Control de transmision automatica"
+    bus: [PT-CAN]
+    chassis: [E60, E65, E70, E90, F01, F10, F30, F25]
+    location: "En la transmision (mecatronica 6HP/8HP) o habitaculo segun modelo"
+    notes: "Tras sustituir: adaptaciones EGS; en ISN largo reset de ISN 8HP."
+    source_tier: practitioner
+
+  - key: GWS
+    names: ["Gear selector switch", "selector de marchas shift-by-wire"]
+    role: "Selector de marchas electronico"
+    bus: [PT-CAN]
+    chassis: [F01, F10, F30, F25]
+    location: "Consola central"
+    source_tier: practitioner
+
+  - key: VTG
+    names: ["Verteilergetriebe", "transfer case actuator", "ATC servomotor", "ATC300", "ATC400", "ATC450", "ATC700"]
+    role: "Actuador de caja de transferencia (xDrive)"
+    bus: [PT-CAN]
+    chassis: [E70, E71, E83, E90, E91, E92, F15, F16, F25, F26]
+    location: "Sobre la caja de transferencia (bajo asiento conductor aprox.)"
+    notes: "Desgaste de engranaje del actuador = causa nº1 xDrive. Antes de tocar: neumaticos/circunferencia + calibracion software."
+    source_tier: bmw_st_sbt
+
+  - key: EKPS
+    names: ["EKP", "modulo control bomba combustible", "fuel pump control"]
+    role: "Control de bomba de combustible (LPFP en tanque)"
+    bus: [PT-CAN]
+    chassis: [E90, F10, F30, F25]
+    location: "Cercania deposito / habitaculo trasero"
+    notes: "Conector corroido o EKP defectuoso imita fallo de bomba."
+    source_tier: practitioner
+
+  # ---------------- INFOTAINMENT / TELEMATICA ----------------
+  - key: CCC
+    names: ["Car Communication Computer"]
+    role: "Head unit con navegacion DVD (iDrive 1ª gen)"
+    bus: [MOST]
+    chassis: [E60, E61, E63, E64, E65, E66, E81, E82, E87, E88, E90, E91, E92, E93, E70, E71]
+    location: "Detras de la pantalla / consola"
+    notes: "~2004-09. Fallos clasicos: bucle en logo (placa base), bucle de carga (laser DVD), sin power."
+    source_tier: practitioner
+
+  - key: CIC
+    names: ["Car Information Computer"]
+    role: "Head unit (HDD, QNX)"
+    bus: [MOST]
+    chassis: [E60, E70, E84, E89, E90, F01, F02, F07, F10, F11, F20, F21, F25, F12, F13]
+    location: "Consola/maletero segun modelo"
+    notes: "~2008-13."
+    source_tier: practitioner
+
+  - key: NBT
+    names: ["Next Big Thing head unit"]
+    role: "Head unit (Linux, ConnectedDrive)"
+    bus: [MOST]
+    chassis: [F10, F20, F30, F25, F15]
+    location: "Consola"
+    notes: "Bluetooth via COMBOX externo. ~2012-16."
+    source_tier: practitioner
+
+  - key: NBT_EVO
+    names: ["NBT EVO", "ID4", "ID5", "ID6"]
+    role: "Head unit basado en Ethernet"
+    bus: [Ethernet, MOST]
+    chassis: [F15, F16, F30, F20, F48]
+    location: "Consola"
+    notes: "CarPlay nativo desde ID5/ID6. BimmerCode marca I-Level critico."
+    source_tier: practitioner
+
+  - key: COMBOX
+    names: ["Combox", "ULF", "MULF", "TCB", "telematica/bluetooth"]
+    role: "Telematica / interfaz Bluetooth-voz"
+    bus: [MOST, K-CAN]
+    chassis: [E90, F10, F30]
+    location: "Maletero/consola"
+    notes: "TCU que no duerme = consumo en reposo."
+    source_tier: practitioner
+
+  # ---------------- CARROCERIA / CONFORT ----------------
+  - key: FRM
+    names: ["Footwell Module", "FRM2", "FRM3"]
+    role: "Nodo de iluminacion/ventanillas/espejos; gateway LIN<->K-CAN"
+    bus: [K-CAN, LIN]
+    chassis: [E81, E82, E87, E88, E90, E91, E92, E93]
+    location: "Footwell lado conductor, detras del tirador de capo"
+    notes: "FRM3 'bricked' tras bateria/codificacion (EEPROM 9S12XEQ384). MAX ZB 6827064 necesita SP-Daten v67.1+."
+    source_tier: practitioner
+
+  - key: LM
+    names: ["Light Module", "LMA", "LSZ", "Lampenschaltzentrum", "modulo de luz"]
+    role: "Control de iluminacion y deteccion de bombilla fundida"
+    bus: [K-CAN, LIN]
+    chassis: [E60, E61, E63, E64, E65, E66]
+    location: "Habitaculo"
+    source_tier: practitioner
+
+  - key: KOMBI
+    names: ["instrument cluster", "cuadro de instrumentos", "Kombiinstrument"]
+    role: "Cuadro de instrumentos; en E46 actua de gateway al OBD"
+    bus: [K-CAN, D-CAN]
+    chassis: [E46, E60, E90, E65, F10, F30]
+    location: "Tablero"
+    notes: "E46: pixeles muertos por cinta/soldadura del LCD."
+    source_tier: practitioner
+
+  - key: IHKA
+    names: ["IHKR", "climatizador", "Klimaautomatik"]
+    role: "Control de climatizacion (auto/manual)"
+    bus: [K-CAN, LIN]
+    chassis: [E46, E60, E90, F10, F30]
+    location: "Consola central"
+    notes: "E46: FSU (etapa de potencia) del ventilador es fallo clasico (no es el IHKA)."
+    source_tier: practitioner
+
+  # ---------------- SEGURIDAD / CHASIS ----------------
+  - key: ACSM
+    names: ["Advanced Crash Safety Module", "MRS (en E-series tempranos)", "airbag/restraint"]
+    role: "Modulo de airbag/seguridad pasiva"
+    bus: [K-CAN, byteflight]
+    chassis: [E70, E71, E93, F10, F30, F20, F25]
+    location: "Tunel central"
+    notes: "Alias: en E-series tempranos el modulo de airbag es MRS. Estera de ocupacion: 93C1/C2/C3 (E), 930A1A/B/C (F)."
+    source_tier: practitioner
+
+  - key: DSC
+    names: ["Dynamic Stability Control", "DXC", "ABS", "Bosch MK60"]
+    role: "Control de estabilidad/ABS; sensores de rueda y yaw"
+    bus: [F-CAN, PT-CAN, K-CAN]
+    chassis: [E46, E60, E90, E70, F10, F30, F25]
+    location: "Vano motor (grupo hidraulico)"
+    notes: "E46 MK60: soldaduras internas (peor 2001). Codificar si se sustituye usado."
+    source_tier: practitioner
+
+  - key: SZL
+    names: ["steering column switch cluster", "LWS", "sensor angulo direccion", "Lenkwinkelsensor"]
+    role: "Columna de direccion + sensor de angulo"
+    bus: [F-CAN, K-CAN]
+    chassis: [E60, E90, E70, F10, F30]
+    location: "Columna de direccion"
+    notes: "Requiere calibracion tras bateria/alineacion/sustitucion. DTC tipico 5E43/5EBA."
+    source_tier: practitioner
+
+  - key: EMF
+    names: ["freno de mano electromecanico", "elektromechanische Feststellbremse"]
+    role: "Freno de estacionamiento electromecanico"
+    bus: [PT-CAN, F-CAN]
+    chassis: [E70, F01, F10]
+    location: "Eje trasero / habitaculo"
+    source_tier: practitioner
+
+  - key: ICM
+    names: ["Integrated Chassis Management"]
+    role: "Gestion integrada de chasis"
+    bus: [FlexRay, PT-CAN]
+    chassis: [F01, F10, F30, F25]
+    location: "Habitaculo"
+    source_tier: practitioner
+
+  - key: IBS
+    names: ["Intelligent Battery Sensor", "sensor inteligente de bateria"]
+    role: "Mide V/A/T de bateria; calcula SoC/SoH; comunica reposo a DME"
+    bus: [BSD]
+    chassis: [E60, E90, E70, F10, F30, F25]
+    location: "Borne negativo de bateria"
+    notes: "Comunica por BSD (no LIN). Despierta cada 14 s en reposo. Requiere registro de bateria nueva."
+    source_tier: bmw_st_sbt

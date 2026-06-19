@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bmw-diag-copilot/schema/dtc.schema.json",
+  "title": "BMW DTC Catalog Entry",
+  "description": "Esquema de una entrada del catalogo de DTCs. El catalogo es una lista de estas entradas. CLAVE: un DTC es especifico de modulo y a veces de motor; la misma raiz hex puede tener varias entradas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "code_hex",
+    "module",
+    "meaning",
+    "confidence",
+    "source_tier"
+  ],
+  "properties": {
+    "code_hex": {
+      "type": "string",
+      "description": "Raiz hex de 4-6 chars. Se permite un placeholder '_NOMBRE' (mayusculas/_/digitos) para entradas cuyo hex real esta pendiente de capturar en ISTA; estas DEBEN llevar confidence/notes indicandolo.",
+      "pattern": "^([0-9A-F]{4,6}|_[A-Z0-9_]+)$"
+    },
+    "code_dec": {
+      "type": "integer",
+      "description": "Decimal de 5 digitos para E-series (forma decimal del hex). Opcional."
+    },
+    "p_code": {
+      "type": "string",
+      "description": "Equivalente SAE Pxxxx si existe, p.ej. P0016",
+      "pattern": "^[PUBC][0-9A-F]{4}$"
+    },
+    "module": {
+      "type": "string",
+      "description": "Modulo que reporta el codigo. El significado SOLO es valido para este modulo."
+    },
+    "engine": {
+      "type": "array",
+      "description": "Familias de motor a las que aplica (si es especifico de motor). Vacio = no depende del motor.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "chassis": {
+      "type": "array",
+      "description": "Chasis donde se ha observado. Vacio = generico/no acotado.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "meaning": {
+      "type": "string",
+      "description": "Significado del codigo en el contexto de este modulo"
+    },
+    "fehlerart": {
+      "type": "string",
+      "description": "Tipo de fallo / FTB / Fehlerart si se conoce"
+    },
+    "symptom": {
+      "type": "string",
+      "description": "Sintoma tipico asociado"
+    },
+    "root_causes": {
+      "type": "array",
+      "description": "Causas raiz probables, en orden de probabilidad",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verification": {
+      "type": "string",
+      "description": "Como confirmar/descartar la causa (medida, swap, ISTA test plan)"
+    },
+    "fix": {
+      "type": "string",
+      "description": "Accion correctiva tipica"
+    },
+    "related_codes": {
+      "type": "array",
+      "description": "Codigos que suelen aparecer junto a este",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "med",
+        "low"
+      ],
+      "description": "Confianza en la exactitud de esta entrada"
+    },
+    "source_tier": {
+      "type": "string",
+      "enum": [
+        "bmw_sib_tis",
+        "iso_standard",
+        "practitioner"
+      ],
+      "description": "Procedencia. practitioner = foro/vendedor, requiere validacion contra ISTA/TIS antes de afirmarse con seguridad."
+    },
+    "sources": {
+      "type": "array",
+      "description": "Referencias concretas (SIB, URL, hilo)",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validated_against_ista": {
+      "type": "boolean",
+      "description": "true si la entrada se ha contrastado contra ISTA/TIS en un coche real"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Notas, ambiguedades, significados contradictorios entre fuentes"
+    }
+  }
+}

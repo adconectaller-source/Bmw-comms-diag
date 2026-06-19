@@ -1,0 +1,126 @@
+# protocol_uds.yaml — Capa de comunicacion de diagnostico
+# Fuente: ISO 14229 / UDS knowledge base, Wikipedia UDS, RAMN/py-uds docs (iso_standard);
+# IFH/EDIABAS de BMW Group EDIABAS FAQ + foros (practitioner).
+
+meta:
+  standards:
+    uds: "ISO 14229 (F-series y diagnosis moderna)"
+    kwp2000: "ISO 14230 (E-series; UDS evoluciono de aqui)"
+    doip: "ISO 13400 (Ethernet/ENET, F-series tardio/G)"
+  note: "UDS es agnostico de capa fisica: corre sobre CAN, K-line, FlexRay, LIN y Ethernet."
+
+# ---- Servicios UDS (SID) y su uso en taller ----
+uds_services:
+  - sid: "0x10"
+    name: "DiagnosticSessionControl"
+    use: "Cambiar sesion (default/programming/extended) antes de operaciones avanzadas"
+  - sid: "0x11"
+    name: "ECUReset"
+    use: "Reset de modulo"
+  - sid: "0x14"
+    name: "ClearDiagnosticInformation"
+    use: "Borrar memoria de fallos"
+  - sid: "0x19"
+    name: "ReadDTCInformation"
+    use: "Leer DTCs (sub-funciones; filtrado por status mask)"
+  - sid: "0x22"
+    name: "ReadDataByIdentifier"
+    use: "Leer measurements / live data (por DID)"
+  - sid: "0x23"
+    name: "ReadMemoryByAddress"
+    use: "Lectura por direccion de memoria"
+  - sid: "0x27"
+    name: "SecurityAccess"
+    use: "Seed-key: desbloqueo para escrituras/coding"
+  - sid: "0x28"
+    name: "CommunicationControl"
+    use: "Silenciar/activar comunicacion de un modulo"
+  - sid: "0x2E"
+    name: "WriteDataByIdentifier"
+    use: "Escribir parametro (VIN, coding)"
+  - sid: "0x2F"
+    name: "InputOutputControlByIdentifier"
+    use: "Activacion de actuadores (Stellglied/Ansteuern)"
+  - sid: "0x31"
+    name: "RoutineControl"
+    use: "Funciones de servicio/rutinas (calibraciones, resets guiados)"
+  - sid: "0x34/0x36/0x37"
+    name: "RequestDownload / TransferData / RequestTransferExit"
+    use: "Flasheo (descarga de firmware)"
+  - sid: "0x3E"
+    name: "TesterPresent"
+    use: "Mantener sesion viva"
+  - sid: "0x85"
+    name: "ControlDTCSetting"
+    use: "Inhibir registro de DTCs durante trabajos"
+
+# ---- Status byte del DTC (statusOfDTC, 8 bits, ISO 14229) ----
+dtc_status_byte:
+  bit0: "testFailed"
+  bit1: "testFailedThisOperationCycle"
+  bit2: "pendingDTC"
+  bit3: "confirmedDTC"
+  bit4: "testNotCompletedSinceLastClear"
+  bit5: "testFailedSinceLastClear"
+  bit6: "testNotCompletedThisOperationCycle"
+  bit7: "warningIndicatorRequested"
+
+dtc_format_identifier:
+  "0x00": "ISO 15031-6 (DTC de 2 bytes, estilo SAE/Pxxxx)"
+  "0x01": "ISO 14229-1 (DTC de 3 bytes con FTB / Failure Type Byte)"
+
+bmw_dtc_mapping:
+  f_series: "DTC de 3 bytes = 2 bytes raiz/ubicacion + 1 byte FTB/Fehlerart. El hex de 4 chars que muestran las herramientas es la raiz/ubicacion DENTRO del modulo."
+  e_series: "KWP de 2 bytes sin FTB. INPA muestra a menudo el decimal de 5 digitos = forma decimal del hex (convertir dec<->hex)."
+  critical: "El significado de un hex es SIEMPRE relativo al modulo que lo reporta (y a veces al motor)."
+
+# ---- Memorias de fallo ----
+fault_memories:
+  Fehlerspeicher: "Principal; se borra con Clear"
+  Infospeicher: "'Sombra': eventos menores/esporadicos (sub/sobretension, bus que despierta tarde)"
+  Historienspeicher: "Historia; NO se borra con Clear normal"
+  Bestaetigter_Fehlerspeicher: "Confirmado (aparece en G-series)"
+  nota: "ISTA filtra Nebenfehler y fusiona Fehler/Info; INPA/Tool32 muestran todo crudo -> el concesionario ve menos codigos."
+
+# ---- EDIABAS / SGBD ----
+ediabas:
+  runtime: "EDIABAS habla con las ECU; cada modulo tiene un SGBD = fichero .PRG"
+  best2: "El .PRG es compilado del lenguaje de descripcion BEST/2 (Beschreibungssprache); define jobs y results"
+  inpa: "Scripts de diagnostico sobre EDIABAS"
+  tool32: "Ejecuta jobs SGBD sueltos (UDS/KWP directos); util para lecturas/escrituras avanzadas (p.ej. c_fg_schrieben/fvin_write en FRM_70.PRG)"
+  ifhsrv32: "Proxy de red de EDIABAS (cuando el software corre en otro PC)"
+
+# ---- Errores de interfaz (IFH/EDIABAS) y causas ----
+interface_errors:
+  - code: "IFH-0009"
+    meaning: "No response from control unit"
+    causes:
+      - "Cable de mala calidad / mal cableado"
+      - "Drivers/chipset incorrectos"
+      - "Puerto COM erroneo (forzar COM1 en Device Manager)"
+      - "Latency Timer a 16 ms (poner 1 ms)"
+      - "Pin 8 doblado / no alinea en el conector OBD"
+      - "Version incompleta de INPA (falta EDIABAS/config)"
+    note: "Caso real: se lee la DME pero ningun otro modulo -> pin 8 doblado."
+  - code: "IFH-0018"
+    meaning: "Initialization Error"
+  - code: "IFH-0006"
+    meaning: "Command not accepted"
+  - code: "IFH-0038"
+    meaning: "Interface command not implemented"
+  - code: "SYS-0010"
+    meaning: "Initialization error"
+  - code: "NET-0009"
+    meaning: "TIMEOUT (config de remotehost en EDIABAS.INI o cable equivocado)"
+
+interface_config:
+  k_dcan:
+    ediabas_ini: "Interface = STD:OBD"
+    obd_ini: "Port=ComX ; Hardware=OBD"
+    obd_ini_location: "C:\\EDIABAS\\BIN y system32"
+  enet_ista:
+    setting: "Icono llave -> Vehicle Interface -> 'Dealer Organisation ICOM / ENET local area network' (mas fiable para F/G que 'Ediabas default settings')"
+  hardware:
+    k_dcan: "E-series (K-line pin 7 / D-CAN pin 6-14)"
+    enet: "F/G (puente 0.5W ~511 ohm pin 8<->16; mapeo OBD->RJ45)"
+    icom: "ICOM A/B/C/Next; obligado para flasheo fiable F/G + fuente >=70 A"

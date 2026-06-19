@@ -1,0 +1,380 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bmw-diag-copilot/schema/case.schema.json",
+  "title": "BMW Diagnostic Case",
+  "description": "Esquema de un caso de diagnostico cerrado. Un fichero por caso en cases/<chasis>/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "chassis",
+    "status",
+    "symptom",
+    "dtcs",
+    "root_cause",
+    "verification"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "description": "Identificador unico. Convencion: BMW-<CHASIS>-<ANIO>-<NNNN>",
+      "pattern": "^BMW-[A-Z0-9]+-[0-9]{4}-[0-9]{4}$"
+    },
+    "chassis": {
+      "type": "string",
+      "description": "Codigo de chasis BMW",
+      "enum": [
+        "E46",
+        "E39",
+        "E60",
+        "E61",
+        "E63",
+        "E64",
+        "E65",
+        "E66",
+        "E70",
+        "E71",
+        "E83",
+        "E84",
+        "E89",
+        "E81",
+        "E82",
+        "E87",
+        "E88",
+        "E90",
+        "E91",
+        "E92",
+        "E93",
+        "F01",
+        "F02",
+        "F07",
+        "F10",
+        "F11",
+        "F06",
+        "F12",
+        "F13",
+        "F20",
+        "F21",
+        "F22",
+        "F23",
+        "F30",
+        "F31",
+        "F34",
+        "F32",
+        "F33",
+        "F36",
+        "F25",
+        "F15",
+        "F16",
+        "F26",
+        "F45",
+        "F46",
+        "F48",
+        "F39"
+      ]
+    },
+    "model": {
+      "type": "string",
+      "description": "Modelo comercial, p.ej. 320d"
+    },
+    "engine": {
+      "type": "string",
+      "description": "Familia de motor, p.ej. N47, N53, N20"
+    },
+    "production_range": {
+      "type": "string",
+      "description": "Ventana de fabricacion MM/AAAA..MM/AAAA"
+    },
+    "vin_short": {
+      "type": "string",
+      "description": "Ultimos 7 del VIN (no VIN completo por privacidad). Vacio permitido.",
+      "pattern": "^([A-HJ-NPR-Z0-9]{7})?$"
+    },
+    "ilevel_as_found": {
+      "type": "string",
+      "description": "I-Level encontrado, p.ej. F020-15-03-503"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "in_progress",
+        "closed_solved",
+        "closed_unsolved"
+      ],
+      "description": "Estado del caso. Las lecciones solo se proponen desde closed_solved."
+    },
+    "symptom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observed"
+      ],
+      "properties": {
+        "customer_complaint": {
+          "type": "string"
+        },
+        "observed": {
+          "type": "string",
+          "description": "Sintoma observado por el tecnico"
+        },
+        "intermittent": {
+          "type": "boolean"
+        },
+        "conditions": {
+          "type": "string",
+          "description": "Cuando aparece: en frio, con KL15 ON tiempo, bajo carga, etc."
+        }
+      }
+    },
+    "dtcs": {
+      "type": "array",
+      "description": "DTCs implicados en el caso",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code_hex",
+          "module"
+        ],
+        "properties": {
+          "code_hex": {
+            "type": "string",
+            "description": "Codigo hex (F) o hex equivalente (E)",
+            "pattern": "^[0-9A-F]{4,6}$"
+          },
+          "code_dec": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Decimal de 5 digitos para E-series (opcional)"
+          },
+          "module": {
+            "type": "string",
+            "description": "Modulo que reporta (DME, DDE, DSC, FEM, CAS, KOMBI...)"
+          },
+          "description": {
+            "type": "string"
+          },
+          "fehlerart": {
+            "type": "string",
+            "description": "Tipo de fallo / FTB"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "aktiv",
+              "gespeichert",
+              "info"
+            ],
+            "description": "activo | almacenado(pasivo) | infospeicher"
+          },
+          "freeze_frame": {
+            "type": "object",
+            "description": "Datos de entorno en el momento del fallo",
+            "additionalProperties": true,
+            "properties": {
+              "km": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "v_term30": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "description": "Tension KL30 en V"
+              },
+              "coolant_c": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "rpm": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "network_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bus": {
+          "type": "string",
+          "enum": [
+            "K-CAN",
+            "K-CAN2",
+            "PT-CAN",
+            "PT-CAN2",
+            "F-CAN",
+            "D-CAN",
+            "FlexRay",
+            "MOST",
+            "byteflight",
+            "LIN",
+            "BSD",
+            "Ethernet",
+            "local-CAN"
+          ]
+        },
+        "related_modules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "measurements": {
+      "type": "array",
+      "description": "Medidas fisicas tomadas (polimetro/scope/live-data)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "value"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "Que se midio, p.ej. 'resistencia CAN-H/CAN-L KL30 off'"
+          },
+          "value": {
+            "type": "string",
+            "description": "Valor con unidad, p.ej. '120 ohm'"
+          },
+          "expected": {
+            "type": "string",
+            "description": "Valor esperado, p.ej. '60 ohm'"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "out_of_range",
+              "inconclusive"
+            ]
+          }
+        }
+      }
+    },
+    "diagnosis_steps": {
+      "type": "array",
+      "description": "Pasos del bucle hipotesis->verificacion en orden",
+      "items": {
+        "type": "string"
+      }
+    },
+    "root_cause": {
+      "type": "string",
+      "description": "Causa raiz confirmada"
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "desc"
+            ],
+            "properties": {
+              "pn": {
+                "type": "string",
+                "description": "Numero de pieza BMW (solo si verificado)"
+              },
+              "desc": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "coding_changes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string",
+              "enum": [
+                "NCS Expert",
+                "WinKFP",
+                "E-Sys",
+                "ISTA",
+                "Autel",
+                "Launch",
+                "other"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "enum": [
+                "FDL-coding",
+                "VO-coding",
+                "programming",
+                "adaptation-reset",
+                "registration",
+                "none"
+              ]
+            },
+            "ecus": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "notes": {
+              "type": "string"
+            }
+          }
+        },
+        "labor_notes": {
+          "type": "string"
+        }
+      }
+    },
+    "verification": {
+      "type": "string",
+      "description": "Como se confirmo la reparacion, con valores medidos (p.ej. 'reposo 42 mA tras 25 min; sin recurrencia 7 dias')"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ISTA ABL, SIB, hilos de foro, etc."
+    },
+    "lessons_learned": {
+      "type": "string",
+      "description": "Resumen de la leccion (si procede proponerla al registro)"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "med",
+        "low"
+      ],
+      "description": "Confianza global en el cierre del caso"
+    }
+  }
+}

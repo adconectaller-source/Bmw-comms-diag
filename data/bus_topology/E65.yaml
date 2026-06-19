@@ -1,0 +1,33 @@
+chassis: "E65"
+also_applies: ["E66"]
+generation: "E"
+source_tier: "bmw_st_sbt"
+
+buses:
+  - name: "PT-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire"
+    terminators:
+      - "1 en mazo en torre amortiguador delantero derecho (desconectable de PT-CAN)"
+      - "1 en mazo bajo asiento trasero (NO desconectable)"
+    notes: "Terminadores en extremos de linea -> vulnerables a agua/derrames; sin fallback a velocidad inferior si uno falla."
+  - name: "K-CAN"
+    rate: "100 kbit/s"
+    medium: "2-wire"
+    terminators: ["2x120 ohm en UC basicas"]
+  - name: "byteflight"
+    rate: "10 Mbit/s"
+    medium: "estrella, fibra optica (650 nm)"
+    terminators: ["optico"]
+    notes: "Primera introduccion en E65 (2001). Fallo de SIM/gateway -> todos los nodos byteflight 'no encontrados'."
+  - name: "MOST"
+    rate: "22.5 Mbit/s"
+    medium: "anillo fibra optica"
+    terminators: ["anillo optico"]
+
+gateway: "SGM (Safety & Gateway Module)"
+obd:
+  k_line_pin: 7
+
+notes: "Electronica notoria. 'Drive moderately' cadena: bateria baja -> regulador alternador -> modulo IVM. Mecatronica 6HP sensible a tension."
+verify: "Confirmar por VIN."

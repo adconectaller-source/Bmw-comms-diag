@@ -1,0 +1,20 @@
+name: Validate data
+
+on:
+  push:
+    paths: ["data/**", "cases/**", "schema/**", "scripts/**", "lessons/**"]
+  pull_request:
+    paths: ["data/**", "cases/**", "schema/**", "scripts/**", "lessons/**"]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install -r scripts/requirements.txt
+      - name: Validate YAML against JSON Schema
+        run: python scripts/validate.py

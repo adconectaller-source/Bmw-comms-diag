@@ -1,0 +1,25 @@
+# bus_topology/<CHASIS>.yaml — Plantilla
+# Copiar este fichero como <CHASIS>.yaml (p.ej. F30.yaml) y rellenar.
+# Fuente preferente: BMW SBT 61 02 03 y ST/training (bmw_st_sbt). Confirmar por VIN.
+
+chassis: "<CHASIS>"
+generation: "E | F"
+source_tier: "bmw_st_sbt | practitioner"
+
+buses:
+  - name: "PT-CAN"           # K-CAN, K-CAN2, PT-CAN, PT-CAN2, F-CAN, D-CAN, FlexRay, MOST, byteflight, LIN, BSD, Ethernet
+    rate: "500 kbit/s"
+    medium: "2-wire twisted"
+    terminators:             # ubicacion fisica de los terminadores (clave para diagnostico)
+      - "modulo/ubicacion 1"
+      - "modulo/ubicacion 2"
+    notes: ""
+
+gateway: ""                  # SGM | ZGM/KGM | FEM | BDC
+obd:
+  k_line_pin: 7              # E-series
+  dcan_pins: [6, 14]         # later
+  ethernet_activation: "pin 8 <-> pin 16 (511 ohm) si ENET"
+
+notes: ""
+verify: "Ubicacion de terminadores sensible a opcion y fecha de fabricacion. Confirmar en NewTIS por VIN."

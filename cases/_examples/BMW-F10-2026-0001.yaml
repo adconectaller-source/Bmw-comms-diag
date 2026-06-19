@@ -1,0 +1,67 @@
+# Caso de EJEMPLO (referencia de formato; basado en la Leccion #001).
+# Valida contra schema/case.schema.json.
+
+case_id: "BMW-F10-2026-0001"
+chassis: "F10"
+model: "535i"
+engine: "N55"
+production_range: "03/2010..06/2016"
+vin_short: ""
+ilevel_as_found: ""
+status: "closed_solved"
+
+symptom:
+  customer_complaint: "Las camaras de vision perimetral se cortan de golpe y vuelven al ciclar el contacto."
+  observed: "Tinte azul/magenta y caida de imagen; empeora con tiempo de KL15 ON."
+  intermittent: true
+  conditions: "Empeora con tiempo de encendido; recupera al ciclar contacto."
+
+dtcs:
+  - code_hex: "800BAA"
+    code_dec: null
+    module: TRSVC
+    description: "TRSVC: CVBS Output, open circuit or not connected"
+    fehlerart: "open circuit / not connected"
+    state: "gespeichert"
+    freeze_frame:
+      km: null
+      v_term30: null
+      coolant_c: null
+      rpm: null
+
+network_context:
+  bus: "local-CAN"
+  related_modules: [TRSVC, NBT]
+
+measurements:
+  - what: "Continuidad/integridad del par HSD camara<->TRSVC"
+    value: "Stub de impedancia tras empalme manual previo"
+    expected: "Par 100 ohm trenzado y apantallado 360 grados, sin stub"
+    verdict: "out_of_range"
+
+diagnosis_steps:
+  - "Verificar capa fisica: 'CVBS Output' es etiqueta de canal logico, NO el transporte fisico (HSD/LVDS) — confirmado por nº de pieza (Leccion #001)."
+  - "Inspeccion de retencion de terminales en ambos conectores hembra (alterados en trabajo previo de cable)."
+  - "Provocacion por wiggle/calor localizado con imagen en vivo."
+  - "Confirmar si cae solo la camara trasera o todas (distingue fallo de circuito de camara trasera vs nivel TRSVC)."
+
+root_cause: "Empalme/soldadura manual previa en cable HSD LVDS: stub de impedancia + apantallamiento roto -> tinte y caida intermitente."
+
+resolution:
+  parts:
+    - pn: "61119246094"
+      desc: "Cable HSD OEM pre-terminado (puerto camara trasera) — confirmado por nº de pieza para este VIN"
+  coding_changes:
+    tool: "ISTA"
+    type: "none"
+    ecus: []
+    notes: "Sustitucion de cable OEM; sin coding necesario. ISTA freeze-frame de 800BAA para correlacion temperatura/tension."
+  labor_notes: "Cable OEM completo con crimpado HSD Rosenberger; no reparar empalme."
+
+verification: "Imagen estable tras sustitucion del cable OEM; sin caidas con KL15 ON prolongado."
+references:
+  - "Leccion BMW #001"
+  - "ISTA freeze-frame 800BAA"
+lessons_learned: "Cable HSD de camara intervenido con tinte/intermitencia -> sustituir OEM antes que reparar (ya en registro como #001)."
+tags: ["camara", "HSD", "LVDS", "TRSVC", "intermitente", "surround-view"]
+confidence: "high"

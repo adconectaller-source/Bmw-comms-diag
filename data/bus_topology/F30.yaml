@@ -1,0 +1,46 @@
+chassis: "F30"
+also_applies: ["F20", "F21", "F22", "F23", "F31", "F34", "F32", "F33", "F36"]
+generation: "F"
+source_tier: "practitioner"
+
+buses:
+  - name: "PT-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire twisted + WUP"
+    terminators: ["1 en DSC", "1 en DME/DDE"]
+    notes: "En setups hibridos parte de la linea PT-CAN es 'solid state' dentro del FEM -> puede leer 120 ohm en GWS/EKPS y ser un open interno."
+  - name: "PT-CAN2"
+    rate: "500 kbit/s"
+    medium: "2-wire + WUP"
+    terminators: ["DME + EKPS"]
+    notes: "Redundancia para gestion motor/bomba. Tambien en DME/EGS/GWS."
+  - name: "K-CAN2"
+    rate: "500 kbit/s"
+    medium: "2-wire"
+    terminators: ["2x120 ohm"]
+  - name: "FlexRay"
+    rate: "10 Mbit/s/canal"
+    medium: "estrella + 2-wire twisted"
+    terminators: ["nodos extremo 80-110 ohm; star couplers en FEM/ZGM"]
+  - name: "MOST"
+    rate: "22.5 Mbit/s"
+    medium: "anillo fibra optica"
+    terminators: ["anillo optico"]
+    notes: "Con CIC/NBT; NBT-EVO migra a Ethernet."
+  - name: "D-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire"
+    terminators: ["ZGM + OBD"]
+  - name: "Ethernet"
+    rate: "100 Mbit/s"
+    medium: "OABR / 100BASE-T para programacion/coding"
+    terminators: ["n/a"]
+    notes: "Activacion via puente OBD pin 8<->16 (511 ohm)."
+
+gateway: "FEM (ZGM integrado dentro)"
+obd:
+  dcan_pins: [6, 14]
+  ethernet_activation: "pin 8 <-> pin 16 (511 ohm) para ENET"
+
+notes: "FEM en A-pillar footwell pasajero; agua = no arranque. Valvetronic eccentric shaft (X60253) fallo comun. ABS bomba 5DF0/5DF1."
+verify: "Confirmar por VIN; topologia F-series varia por opciones."

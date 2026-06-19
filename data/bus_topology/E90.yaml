@@ -1,0 +1,34 @@
+chassis: "E90"
+also_applies: ["E91", "E92", "E93", "E81", "E82", "E87", "E88"]
+generation: "E"
+source_tier: "bmw_st_sbt"
+
+buses:
+  - name: "F-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire"
+    terminators:
+      - "motores N4x: 1 en SZL"
+      - "M47/M57/N5x: 1 en DSC + 1 en SZL"
+  - name: "PT-CAN"
+    rate: "500 kbit/s"
+    medium: "2-wire twisted + WUP"
+    terminators:
+      - "N4x: 1 en DSC + 1 en JBE"
+      - "M47/M57/N5x: 1 en DSC + 1 en EKP (bomba combustible controlada)"
+  - name: "K-CAN"
+    rate: "100 kbit/s"
+    medium: "2-wire"
+    terminators: ["2x120 ohm en UC basicas"]
+  - name: "MOST"
+    rate: "22.5 Mbit/s"
+    medium: "anillo fibra optica"
+    terminators: ["anillo optico"]
+    notes: "Solo con CCC/CIC."
+
+gateway: "JBE + CAS (pre-FEM)"
+obd:
+  dcan_pins: [6, 14]
+
+notes: "FRM2/FRM3 en footwell conductor: 'bricked' tras bateria/codificacion (IFH-0009). Agua bajo moqueta daña modulos."
+verify: "Terminadores dependen de motor (N4x vs N5x/diesel). Confirmar por VIN."

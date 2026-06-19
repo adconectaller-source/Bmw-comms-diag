@@ -1,0 +1,56 @@
+# terminals.yaml — Sistema de terminales (Klemmen) BMW
+# Base: DIN 72552, ampliado por BMW. Fuente: The BMW Wiki/ezbimmer, SpoolStreet,
+# bmwsections. Nivel: practitioner (bien corroborado).
+#
+# Uso por el copiloto: resolver referencias de esquema (KLxx) y diagnosticar
+# fallos de alimentacion / wake-up / post-marcha.
+
+meta:
+  standard: "DIN 72552 + extensiones BMW (Boardnet 2020 / CAS4 renombra parte)"
+  source_tier: practitioner
+
+terminals:
+  - kl: "KL30"
+    desc: "+ bateria permanente (siempre vivo, incluso con coche apagado y llave fuera)"
+    use: "Modulos que retienen memoria o responden mientras el coche duerme"
+  - kl: "KL30B"
+    desc: "+ bateria conmutado con desconexion por TIEMPO (time disconnect)"
+    use: "Consumidores de confort; F/G"
+  - kl: "KL30F"
+    desc: "+ bateria con desconexion por FALLO (fault disconnect)"
+    use: "F/G"
+  - kl: "KL30G"
+    desc: "+ bateria con desconexion por tiempo (equivalente E-series)"
+    use: "E-series"
+  - kl: "KL31"
+    desc: "Masa / negativo de bateria (chasis)"
+    use: "Retorno a masa. KL31E = masa a traves de modulo."
+  - kl: "KL15"
+    desc: "+ conmutado por contacto (encendido ON, posicion 2)"
+    use: "Cargas dependientes de encendido. En E-series lo controla CAS; en F-series el FEM. Ya NO es un simple circuito fusilado: lo conmuta un rele desde un modulo de acceso/carroceria."
+  - kl: "KL15N"
+    desc: "Variante por rele que se activa poco despues de KL15; post-marcha ~5 s al apagar"
+    use: "Da a los modulos ~5 s para guardar datos al apagar. Fallo 15N -> rele/cableado en cajas de distribucion, no KL15."
+  - kl: "KL15WUP"
+    desc: "Linea de wake-up (despertar)"
+    use: "Despierta modulos (FlexRay/CAN) desde CAS/ZGM/BDC. Tambien 'KL,WUP'."
+  - kl: "KLR"
+    desc: "Terminal R / accesorios (posicion 1 de contacto)"
+    use: "Accessory bus"
+  - kl: "KL50"
+    desc: "Arranque (posicion 3 / motor de arranque)"
+    use: "Start bus"
+  - kl: "KL58g"
+    desc: "Iluminacion / dimmer de instrumentos"
+    use: "Atenuacion del cuadro"
+  - kl: "KL87"
+    desc: "Conmutado por rele"
+    use: "Salida de rele"
+  - kl: "KL0"
+    desc: "Terminal logico (Boardnet 2020), no proporciona alimentacion"
+    use: "Estado logico en CAS4/F/G"
+
+notes:
+  - "Boardnet 2020 / CAS4 renombro parte de estos terminales."
+  - "KL30 vs KL15: lo permanente vive en KL30; lo dependiente de encendido en KL15."
+  - "Reposo: los buses duermen ~2 min tras KL0; etapas de apagado a 16 min (E) / ~30 min (BN2020/F) / hasta 60 min (BN2000). Ver protocolo/Ruhestrom en pasada 2."
