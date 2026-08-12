@@ -1,0 +1,72 @@
+case_id: "BMW-F16-2026-0001"
+chassis: "F16"
+model: "X6"
+engine: "N57"
+production_range: ""
+vin_short: "0S73755"
+ilevel_as_found: ""
+status: "closed_solved"
+
+symptom:
+  customer_complaint: "Tras cambio de bateria en franquicia: porton trasero no abria automaticamente (resuelto con reset ISTA); aviso de salida de carril con icono verde pero sin vibracion ni correccion."
+  observed: "KAFAS detecta carril (icono verde); actuador de vibracion responde a activacion por componente en ISTA; nunca vibra en solicitud real de marcha."
+  intermittent: true
+  conditions: "Se dispara al cruzar linea sin intermitente en autovia >70 km/h; no reproducible con activacion estatica de ISTA."
+
+dtcs:
+  - code_hex: "030487"
+    module: "LRE"
+    description: "Steering wheel electronics module (LRE), actuator: Line disconnection"
+    fehlerart: "line disconnection"
+    state: "gespeichert"
+  - code_hex: "48004A"
+    module: "SZL"
+    description: "SZL interface (steering wheel vibration): Signal invalid"
+    state: "gespeichert"
+  - code_hex: "480004"
+    module: "KAFAS"
+    description: "KAFAS Interface (TLC ready for operation): Signal Invalid"
+    state: "gespeichert"
+  - code_hex: "800A07"
+    module: "KAFAS"
+    description: "Vibration motor in steering wheel faulty"
+    state: "gespeichert"
+  - code_hex: "030480"
+    module: "LRE"
+    description: "Steering wheel heating, load: Internal fault (etapa presente en hardware universal, no codificada en este vehiculo)"
+    state: "gespeichert"
+
+network_context:
+  bus: "LIN"
+  related_modules: [SZL, KAFAS, ICM]
+
+diagnosis_steps:
+  - "Actuador de vibracion confirmado funcional en activacion por componente (ISTA) desde el inicio del caso."
+  - "Reflasheo completo de todas las unidades: sin mejora, descarta software."
+  - "Provocacion real en autovia: aparece 030487 + cascada 48004A/480004/800A07, todos Existent YES; se autoborran al limpiar."
+  - "030480 (calefaccion) presente de forma intermitente pero no correlaciona con el disparo en carretera; identificado como ruido de una etapa hardware presente pero no codificada (FA sin 0248)."
+  - "Verificado por RealOEM que 61 31 7 849 446 es la referencia LRE correcta para la FA del vehiculo (S248A=No, S5AGA=Yes, S5ARA=Yes, S5ATA=Yes)."
+  - "Sustitucion de LRE por referencia identica; prueba en carretera: vibracion restaurada."
+
+root_cause: "Desconexion de linea LRE-actuador (030487) que solo se manifiesta bajo la corriente plena de una solicitud de vibracion real, no reproducible con la excitacion de test de ISTA. Fallo interno de la LRE original; sustitucion por referencia identica resolvio el sintoma."
+
+resolution:
+  parts:
+    - pn: "61317849446"
+      desc: "Steuergeraet Lenkradelektronik (LRE), variante calefaccion+vibracion, correcta para la FA del vehiculo aunque sin 0248 codificado"
+  coding_changes:
+    tool: "ISTA"
+    type: "none"
+    ecus: ["LRE"]
+    notes: "Sustitucion 1:1 de referencia; actuador y arnes originales reutilizados."
+  labor_notes: "Airbag desmontado; LRE sustituida; verificar puesta en servicio si ISTA la solicita."
+
+verification: "Vibracion del volante confirmada en carretera >70 km/h al cruzar linea sin intermitente. Ausencia de correccion activa de trayectoria identificada como comportamiento esperado (FA sin cobertura de correccion activa a velocidad de autovia; solo TJA 5AR a baja velocidad). [PENDIENTE: confirmar Fehlerspeicher limpio sin retorno de 030487/48004A/480004/800A07 en ciclos posteriores para cierre formal]."
+
+references:
+  - "RealOEM grupo 61 31, VIN 0S73755"
+  - "Foros F15/F16 (practitioner, no validado ISTA/TIS) sobre codigos 030487/48004A/800A07"
+
+lessons_learned: "Ver propuesta BMW-LECCION-003"
+tags: ["TLC", "LDW", "vibracion volante", "LRE", "030487", "line disconnection", "KAFAS", "SZL"]
+confidence: "high"

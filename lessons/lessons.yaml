@@ -34,3 +34,14 @@ lessons:
     regla: "EWS desync bloquea el arranque durante el crankeo pero permite liberar KL15 y el autotest del cuadro; no es causa de bloqueo de KL15. Tras reflash de CAS, alinear CAS-DME siempre."
     confianza: high
     aprobada_por_tecnico: true
+
+  - id: "BMW-LECCION-003"
+    fecha: "2026-08-10"
+    dominio: "electronica del volante / TLC-LDW"
+    chasis: ["F15", "F16"]
+    motor: []
+    hallazgo: "TLC/LDW inoperante (icono verde, sin vibracion) con actuador OK en activacion estatica ISTA. El DTC causa raiz (030487, LRE-actuador: line disconnection) solo se manifiesta bajo solicitud REAL de vibracion en marcha (corriente plena), no con la excitacion de test (corriente baja). Cascada 48004A/480004/800A07 es consecuencia, no causa."
+    correcto: "Sustitucion de LRE por referencia identica (61 31 7 849 446) resolvio el fallo. El 030480 (calefaccion interna) puede aparecer en coches SIN calefaccion codificada porque el hardware de esa etapa esta fisicamente presente en la LRE universal del volante M aunque la FA no la active — no usar como indicador de causa raiz del TLC por si solo."
+    regla: "Ante 'activacion por componente OK pero funcion no arma en operacion real', sospechar fallo de linea/conector/motor que solo aparece bajo corriente plena de actuacion, no asumir automaticamente fallo interno de modulo. Verificar tambien el alcance funcional real de la opcion codificada antes de perseguir un sintoma: en F15/F16 la correccion activa de trayectoria a velocidad de autovia NO esta incluida en LDW/5AT de esta generacion, solo el TJA (5AR) la da y unicamente a baja velocidad."
+    confianza: high
+    aprobada_por_tecnico: true
